@@ -1,13 +1,12 @@
 
-import React, { useState, useCallback, useEffect } from 'react';
+import React, { useState, useCallback, useEffect, useRef } from 'react';
 import Sidebar from './components/layout/Sidebar';
 import Topbar from './components/layout/Topbar';
 import LoginPage from './components/LoginPage';
 // FIX: Corrected imports from the now-fixed types.ts file.
 import { User, UserRole, AttendanceRecord, AttendanceStatus, LeaveRequest, Employee, Department, PayrollRecord, LeaveBalance, LeaveStatus, LeaveType, Notification } from './types';
 import { ToastProvider, useToast } from './hooks/useToast';
-// Removed demo/mock data; use empty initial state and real API services instead
-import { mockUserWeeklyProgress } from './data/mockData';
+// Removed demo/mock data; initialize empty state and fetch via services
 import { employeeService } from './services/employeeService';
 import { departmentService } from './services/departmentService';
 import { leaveService } from './services/leaveService';
@@ -202,7 +201,13 @@ const AppContent: React.FC = () => {
     // --- Initialize Weekly Timer ---
     const today = new Date();
     const currentWeekId = getWeekIdentifier(today);
-    const userProgress = mockUserWeeklyProgress[userToAuthenticate.id];
+    // Load persisted weekly progress from localStorage
+    let userWeeklyProgress: Record<string, { accumulatedMs: number; weekIdentifier: string }> = {};
+    try {
+      const persisted = localStorage.getItem('userWeeklyProgress');
+      if (persisted) userWeeklyProgress = JSON.parse(persisted) || {};
+    } catch {}
+    const userProgress = userWeeklyProgress[userToAuthenticate.id];
 
     let accumulatedMs = 0;
     // Load this week's progress if it exists, otherwise start fresh.
@@ -210,7 +215,8 @@ const AppContent: React.FC = () => {
       accumulatedMs = userProgress.accumulatedMs;
     } else {
       // It's a new week, so reset the progress.
-      mockUserWeeklyProgress[userToAuthenticate.id] = { accumulatedMs: 0, weekIdentifier: currentWeekId };
+      userWeeklyProgress[userToAuthenticate.id] = { accumulatedMs: 0, weekIdentifier: currentWeekId };
+      try { localStorage.setItem('userWeeklyProgress', JSON.stringify(userWeeklyProgress)); } catch {}
     }
     setWeeklyAccumulatedMs(accumulatedMs);
 
@@ -283,10 +289,16 @@ const AppContent: React.FC = () => {
         setAttendanceRecords(prev => prev.map(r => r.id === updatedRecord.id ? updatedRecord : r));
         setWeeklyAccumulatedMs(newAccumulatedMs);
 
-        mockUserWeeklyProgress[currentUser.id] = {
+        // Persist updated weekly progress
+        try {
+          const persisted = localStorage.getItem('userWeeklyProgress');
+          const state = persisted ? JSON.parse(persisted) : {};
+          state[currentUser.id] = {
             accumulatedMs: newAccumulatedMs,
             weekIdentifier: getWeekIdentifier(now)
-        };
+          };
+          localStorage.setItem('userWeeklyProgress', JSON.stringify(state));
+        } catch {}
 
         if (newAccumulatedMs >= FORTY_HOURS_MS) {
             setIsWeeklyTimerActive(false);
