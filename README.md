@@ -203,11 +203,8 @@ sudo systemctl start mongod
 net start MongoDB
 ```
 
-6. **Seed the database**
-```bash
-cd server
-npm run seed
-```
+6. **Seed the database (optional)**
+This project no longer includes a default seeding script. Populate data via API calls or your own seed utility.
 
 7. **Start the backend server**
 ```bash
@@ -224,18 +221,9 @@ The application will be available at:
 - Frontend: `http://localhost:5173`
 - Backend API: `http://localhost:5000`
 
-## 🔐 Default Test Accounts
+## 🔐 Test Accounts
 
-After seeding the database, use these credentials:
-
-| Role     | Email               | Password     |
-|----------|---------------------|--------------|
-| Admin    | admin@hrms.com      | password123  |
-| HR       | hr@hrms.com         | password123  |
-| Manager  | manager@hrms.com    | password123  |
-| Employee | employee@hrms.com   | password123  |
-
-**Note**: MFA is disabled by default for testing. You can set it up on first login.
+Default demo accounts have been removed.
 
 ## 📁 Project Structure
 

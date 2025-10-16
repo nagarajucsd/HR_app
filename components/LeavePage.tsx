@@ -4,7 +4,6 @@ import LeaveHistoryTable from './leave/LeaveHistoryTable';
 import LeaveBalanceCard from './leave/LeaveBalanceCard';
 import HolidayList from './leave/HolidayList';
 import { LeaveRequest, LeaveBalanceItem, Holiday, User } from '../types';
-import { upcomingHolidays as mockHolidays } from '../data/mockData';
 
 interface LeavePageProps {
     user: User;

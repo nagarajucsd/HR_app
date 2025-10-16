@@ -16,7 +16,7 @@ Your HR Management System is now a **complete full-stack application** with Mong
 - [x] JWT authentication middleware
 - [x] 40+ RESTful endpoints
 - [x] Email service utilities
-- [x] Seed script for sample data
+- [ ] Seed script for sample data (removed)
 
 ### ✅ NEW: API Service Layer (Created)
 - [x] Centralized API client (`services/api.ts`)
@@ -90,8 +90,8 @@ chmod +x setup.sh
 # 2. Configure MongoDB
 # Edit server/.env and set MONGODB_URI
 
-# 3. Seed database (optional)
-cd server && npm run seed && cd ..
+# 3. (Optional) Seed database
+# Removed default seed script; populate via API or custom scripts
 
 # 4. Start everything
 npm run dev:fullstack

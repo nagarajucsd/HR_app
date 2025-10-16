@@ -6,7 +6,14 @@ import LoginPage from './components/LoginPage';
 // FIX: Corrected imports from the now-fixed types.ts file.
 import { User, UserRole, AttendanceRecord, AttendanceStatus, LeaveRequest, Employee, Department, PayrollRecord, LeaveBalance, LeaveStatus, LeaveType, Notification } from './types';
 import { ToastProvider, useToast } from './hooks/useToast';
-import { mockAttendance, mockLeaveRequests, mockUserWeeklyProgress, mockEmployees, mockDepartments, mockPayroll, initialLeaveBalances, mockUsers, mockNotifications } from './data/mockData';
+// Removed demo/mock data; use empty initial state and real API services instead
+import { mockUserWeeklyProgress } from './data/mockData';
+import { employeeService } from './services/employeeService';
+import { departmentService } from './services/departmentService';
+import { leaveService } from './services/leaveService';
+import { payrollService } from './services/payrollService';
+import { notificationService } from './services/notificationService';
+import { authService } from './services/authService';
 
 // Page Components
 import DashboardPage from './components/pages/DashboardPage';
@@ -50,14 +57,26 @@ const AppContent: React.FC = () => {
   const [authState, setAuthState] = useState<AuthState>('loggedOut');
   
   // Centralized State
-  const [users, setUsers] = useState<User[]>(mockUsers);
-  const [employees, setEmployees] = useState<Employee[]>(mockEmployees);
-  const [departments, setDepartments] = useState<Department[]>(mockDepartments);
-  const [attendanceRecords, setAttendanceRecords] = useState<AttendanceRecord[]>(mockAttendance);
-  const [leaveRequests, setLeaveRequests] = useState<LeaveRequest[]>(mockLeaveRequests);
-  const [payrollRecords, setPayrollRecords] = useState<PayrollRecord[]>(mockPayroll);
-  const [leaveBalances, setLeaveBalances] = useState<LeaveBalance[]>(initialLeaveBalances);
-  const [notifications, setNotifications] = useState<Notification[]>(mockNotifications);
+  const [users, setUsers] = useState<User[]>([]);
+  const [employees, setEmployees] = useState<Employee[]>([]);
+  const [departments, setDepartments] = useState<Department[]>([]);
+  const [attendanceRecords, setAttendanceRecords] = useState<AttendanceRecord[]>([]);
+  const [leaveRequests, setLeaveRequests] = useState<LeaveRequest[]>([]);
+  const [payrollRecords, setPayrollRecords] = useState<PayrollRecord[]>([]);
+  const [leaveBalances, setLeaveBalances] = useState<LeaveBalance[]>([]);
+  const [notifications, setNotifications] = useState<Notification[]>([]);
+
+  // Attempt to resume session and prefetch minimal data post-auth
+  useEffect(() => {
+    const savedUser = localStorage.getItem('user');
+    if (savedUser) {
+      try {
+        const parsed: User = JSON.parse(savedUser);
+        setCurrentUser(parsed);
+        setAuthState(parsed.isMfaSetup ? 'needsMfaVerification' : 'needsMfaSetup');
+      } catch {}
+    }
+  }, []);
 
   const [todayAttendanceRecord, setTodayAttendanceRecord] = useState<AttendanceRecord | null>(null);
   
@@ -141,7 +160,7 @@ const AppContent: React.FC = () => {
     addToast({ type: 'success', message: `Leave request has been ${newStatus.toLowerCase()}.` });
   }, [addToast, addNotification, employees]);
 
-  const handleLogin = useCallback((user: User) => {
+  const handleLogin = useCallback(async (user: User) => {
     setCurrentUser(user);
     if (user.isMfaSetup) {
       setAuthState('needsMfaVerification');
@@ -167,6 +186,18 @@ const AppContent: React.FC = () => {
 
     setAuthState('authenticated');
     setActivePage('Dashboard');
+
+    // Fetch initial data shells (best-effort)
+    (async () => {
+      try {
+        const [emps, depts] = await Promise.all([
+          employeeService.getAllEmployees().catch(() => []),
+          departmentService.getAllDepartments?.().catch?.(() => []) || Promise.resolve([] as Department[]),
+        ]);
+        setEmployees(Array.isArray(emps) ? emps : []);
+        setDepartments(Array.isArray(depts) ? depts : []);
+      } catch {}
+    })();
 
     // --- Initialize Weekly Timer ---
     const today = new Date();
@@ -221,6 +252,7 @@ const AppContent: React.FC = () => {
     setCurrentUser(null);
     setTodayAttendanceRecord(null);
     setAuthState('loggedOut');
+    authService.logout();
   }, []);
 
   const handleClockOut = useCallback(() => {
@@ -289,7 +321,7 @@ const AppContent: React.FC = () => {
 
     switch (activePage) {
       case 'Dashboard':
-        return <DashboardPage user={currentUser} employees={employees} departments={departments} attendanceRecords={attendanceRecords} leaveRequests={leaveRequests} todayAttendanceRecord={todayAttendanceRecord} onClockOut={handleClockOut} weeklyAccumulatedMs={weeklyAccumulatedMs} isWeeklyTimerActive={isWeeklyTimerActive} leaveBalances={userLeaveBalance} />;
+        return <DashboardPage user={currentUser} employees={employees} departments={departments} attendanceRecords={attendanceRecords} leaveRequests={leaveRequests} todayAttendanceRecord={todayAttendanceRecord} onClockOut={handleClockOut} weeklyAccumulatedMs={weeklyAccumulatedMs} isWeeklyTimerActive={isWeeklyTimerActive} leaveBalances={userLeaveBalance} notifications={notifications} />;
       case 'Employees':
         return <EmployeesPage employees={employees} setEmployees={setEmployees} departments={departments} setLeaveBalances={setLeaveBalances} onAddNewUser={handleAddNewUser} />;
       case 'Departments':
@@ -307,7 +339,7 @@ const AppContent: React.FC = () => {
       case 'Profile':
         return <ProfilePage user={currentUser} onUpdateUser={(updatedUser) => setCurrentUser(u => ({...u, ...updatedUser} as User))} />;
       default:
-        return <DashboardPage user={currentUser} employees={employees} departments={departments} attendanceRecords={attendanceRecords} leaveRequests={leaveRequests} todayAttendanceRecord={todayAttendanceRecord} onClockOut={handleClockOut} weeklyAccumulatedMs={weeklyAccumulatedMs} isWeeklyTimerActive={isWeeklyTimerActive} leaveBalances={userLeaveBalance} />;
+        return <DashboardPage user={currentUser} employees={employees} departments={departments} attendanceRecords={attendanceRecords} leaveRequests={leaveRequests} todayAttendanceRecord={todayAttendanceRecord} onClockOut={handleClockOut} weeklyAccumulatedMs={weeklyAccumulatedMs} isWeeklyTimerActive={isWeeklyTimerActive} leaveBalances={userLeaveBalance} notifications={notifications} />;
     }
   };
 
