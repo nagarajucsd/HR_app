@@ -11,8 +11,8 @@ interface LoginPageProps {
 }
 
 const LoginPage: React.FC<LoginPageProps> = ({ onLogin, users }) => {
-    const [email, setEmail] = useState('employee@hrms.com');
-    const [password, setPassword] = useState('password123');
+    const [email, setEmail] = useState('');
+    const [password, setPassword] = useState('');
     const [error, setError] = useState('');
     const [isLoading, setIsLoading] = useState(false);
 
@@ -87,18 +87,7 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLogin, users }) => {
                         </Button>
                     </form>
                 </Card>
-                 <Card className="text-sm text-muted-foreground" bodyClassName="p-4">
-                    <h4 className="font-semibold text-foreground mb-2">Demo Emails:</h4>
-                    <div className="grid grid-cols-2 gap-2 mt-1">
-                        {users.map(user => (
-                          <button key={user.email} onClick={() => { setEmail(user.email); setPassword('password123'); }} className="text-primary hover:underline text-left truncate">
-                            {user.email}
-                          </button>
-                        ))}
-                    </div>
-                     <p className="mt-3 text-center text-xs">Password for demo accounts is: <strong className="font-mono">password123</strong></p>
-                     <p className="mt-1 text-center text-xs">New employees have a default password of: <strong className="font-mono">password</strong></p>
-                </Card>
+                {/* Demo credentials display removed */}
             </div>
         </div>
     );

@@ -19,6 +19,7 @@ interface DashboardPageProps {
   weeklyAccumulatedMs: number;
   isWeeklyTimerActive: boolean;
   leaveBalances: LeaveBalanceItem[];
+  notifications: import('../../types').Notification[];
 }
 
 const AnimatedNumber = ({ value }: { value: number }) => {
@@ -70,7 +71,7 @@ const StatCard: React.FC<StatCardProps> = ({ title, value, icon, iconBgClass, su
   </Card>
 );
 
-const AdminDashboard: React.FC<DashboardPageProps> = ({ user, employees, departments, attendanceRecords, leaveRequests }) => {
+const AdminDashboard: React.FC<DashboardPageProps> = ({ user, employees, departments, attendanceRecords, leaveRequests, notifications }) => {
     const activeEmployees = employees.filter(e => e.status === EmployeeStatus.Active).length;
     const pendingLeaves = leaveRequests.filter(lr => lr.status === LeaveStatus.Pending).length;
     const presentToday = attendanceRecords.filter(a => a.status === AttendanceStatus.Present && a.date === new Date().toISOString().split('T')[0]).length;
@@ -95,7 +96,7 @@ const AdminDashboard: React.FC<DashboardPageProps> = ({ user, employees, departm
                 <AttendanceCalendar records={attendanceRecords.filter(a => a.employeeId === user.id)} />
              </div>
              <div className="lg:col-span-1 h-full">
-                <ActivityFeed />
+                <ActivityFeed notifications={notifications} />
              </div>
              <div className="lg:col-span-1 h-full">
                <DepartmentDistribution employees={employees} departments={departments}/>

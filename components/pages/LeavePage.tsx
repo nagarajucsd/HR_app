@@ -4,7 +4,6 @@ import LeaveHistoryTable from '../leave/LeaveHistoryTable';
 import LeaveBalanceCard from '../leave/LeaveBalanceCard';
 import HolidayList from '../leave/HolidayList';
 import { LeaveRequest, LeaveBalanceItem, Holiday, User } from '../../types';
-import { upcomingHolidays as mockHolidays } from '../../data/mockData';
 
 interface LeavePageProps {
     user: User;
@@ -15,6 +14,7 @@ interface LeavePageProps {
 
 const LeavePage: React.FC<LeavePageProps> = ({ user, leaveRequests, onApplyLeave, leaveBalances }) => {
   const userLeaveRequests = leaveRequests.filter(r => r.employeeId === user.id);
+  const holidays: Holiday[] = [];
 
   return (
       <div>
@@ -26,7 +26,7 @@ const LeavePage: React.FC<LeavePageProps> = ({ user, leaveRequests, onApplyLeave
           </div>
           <div className="space-y-8">
             <LeaveBalanceCard balances={leaveBalances} />
-            <HolidayList holidays={mockHolidays} />
+            <HolidayList holidays={holidays} />
           </div>
         </div>
       </div>
